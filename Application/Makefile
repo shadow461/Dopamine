@@ -3,6 +3,20 @@
 all: Dopamine.ipa
 
 Dopamine.ipa: build/Build/Products/Debug-iphoneos/Dopamine.app
+	@echo Building aksgate module bundle
+	rm -rf build/Build/Products/Debug-iphoneos/Dopamine.app/Frameworks/aksgate.framework
+	mkdir -p build/Build/Products/Debug-iphoneos/Dopamine.app/Frameworks/aksgate.framework
+	mkdir -p build/aksgate-include
+	ln -sfn "$(CURDIR)/../BaseBin/libjailbreak/src" build/aksgate-include/libjailbreak
+	xcrun clang -arch arm64 -isysroot "$$(xcrun --sdk iphoneos --show-sdk-path)" -miphoneos-version-min=15.0 \
+		-dynamiclib -fobjc-arc -O2 \
+		-I"$(CURDIR)/build/aksgate-include" \
+		-framework Foundation -framework IOKit \
+		-Wl,-undefined,dynamic_lookup \
+		-o build/Build/Products/Debug-iphoneos/Dopamine.app/Frameworks/aksgate.framework/aksgate \
+		Dopamine/Exploits/aksgate/aksgate.m
+	cp Dopamine/Exploits/aksgate/Info.plist build/Build/Products/Debug-iphoneos/Dopamine.app/Frameworks/aksgate.framework/Info.plist
+	ldid -S build/Build/Products/Debug-iphoneos/Dopamine.app/Frameworks/aksgate.framework/aksgate
 	@echo Ad-Hoc signing Dopamine
 	xattr -rc build/Build/Products/Debug-iphoneos/Dopamine.app
 	ldid -SDopamine/Dopamine.entitlements build/Build/Products/Debug-iphoneos/Dopamine.app/Dopamine
