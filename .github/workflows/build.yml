@@ -1,0 +1,25 @@
+name: build-ipa
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install ldid
+        run: brew install ldid
+
+      - name: Build Dopamine.ipa (app + exploit modules + aksgate)
+        run: make -C Application Dopamine.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dopamine-ipa
+          path: Application/Dopamine.ipa
+          if-no-files-found: error
